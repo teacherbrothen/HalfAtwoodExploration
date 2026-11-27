@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Half-Atwood Machine Lab</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --border: #cbd5e1;
+      --ok-bg: #dcfce7;
+      --ok-bd: #16a34a;
+      --bad-bg: #fee2e2;
+      --bad-bd: #dc2626;
+      --warn-bg: #fef3c7;
+      --warn-bd: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .container { max-width: 940px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    h2 { margin: 0 0 10px; font-size: 1.12rem; color: #0f172a; }
+    p.sub { margin: 0; color: var(--muted); font-size: 0.94rem; }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .status-badge {
+      padding: 6px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .teacher-banner {
+      display: none;
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    .teacher-banner strong { color: #38bdf8; }
+    .teacher-meta { font-size: 0.9rem; margin-top: 6px; color: #cbd5e1; }
+    .key-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #0f172a;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+
+    .info-callout {
+      background: #eff6ff;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      color: #1e3a8a;
+    }
+    .info-callout p { margin: 0 0 8px; }
+    .info-callout p:last-child { margin-bottom: 0; }
+
+    label { font-weight: 600; font-size: 0.9rem; }
+    input[type="number"], textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font: inherit;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    input:disabled, textarea:disabled { background: #f8fafc; color: #0f172a; }
+
+    /* Simulation */
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .slider-group { display: flex; flex-direction: column; min-width: 190px; flex: 1; }
+    .slider-group span { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+    svg#simSvg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      user-select: none;
+    }
+    .readout-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+    .pill {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+
+    button {
+      border: none;
+      border-radius: 7px;
+      padding: 9px 15px;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: #16a34a; color: #fff; font-size: 1rem; padding: 11px 20px; }
+    .btn-success:hover { background: #15803d; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 7px; text-align: center; }
+    th { background: #f1f5f9; font-weight: 700; }
+    td.trial-label { text-align: left; font-weight: 600; background: #f8fafc; white-space: nowrap; }
+    td input { text-align: center; min-width: 72px; padding: 6px; }
+    input.ok { background: var(--ok-bg) !important; border-color: var(--ok-bd) !important; }
+    input.bad { background: var(--bad-bg) !important; border-color: var(--bad-bd) !important; }
+
+    .ft-table { max-width: 480px; margin-top: 8px; }
+
+    .q-block { margin-bottom: 18px; }
+    .q-block label { display: block; margin-bottom: 6px; }
+    .q-prompt { font-weight: 600; font-size: 0.92rem; margin-bottom: 6px; }
+
+    .fallback-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-bd);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .fallback-box code {
+      display: block;
+      margin: 8px 0;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      word-break: break-all;
+      font-size: 0.8rem;
+      max-height: 90px;
+      overflow-y: auto;
+    }
+    .status-note { font-size: 0.85rem; color: var(--muted); margin-left: 8px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- TEACHER REVIEW BANNER (Hidden for students) -->
+  <div id="teacherBanner" class="teacher-banner">
+    <div><strong>TEACHER REVIEW MODE</strong> — Viewing progress from emailed link (read-only)</div>
+    <div id="teacherMeta" class="teacher-meta"></div>
+    <div style="margin-top:10px;">
+      <button type="button" class="btn-secondary" onclick="toggleAnswerKey()">Show / Hide Quick Answer Key</button>
+    </div>
+    <div id="keyBox" class="key-box">
+      <strong>Table Expected Values (g = 9.81 N/kg):</strong><br>
+      • Trial 1 (3.0 kg cart, 1.0 kg hang): a = <b>2.45 m/s²</b> | F<sub>net,cart</sub> = <b>7.36 N</b> | F<sub>net,hang</sub> = <b>2.45 N</b> | F<sub>g</sub> = <b>9.81 N</b><br>
+      • Trial 2 (2.0 kg cart, 2.0 kg hang): a = <b>4.91 m/s²</b> | F<sub>net,cart</sub> = <b>9.81 N</b> | F<sub>net,hang</sub> = <b>9.81 N</b> | F<sub>g</sub> = <b>19.62 N</b><br>
+      • Trial 3 (1.0 kg cart, 3.0 kg hang): a = <b>7.36 m/s²</b> | F<sub>net,cart</sub> = <b>7.36 N</b> | F<sub>net,hang</sub> = <b>22.07 N</b> | F<sub>g</sub> = <b>29.43 N</b><br><br>
+      <strong>Analysis Key:</strong>
+      Q1 (F<sub>T</sub>): Trial 1 = <b>7.36 N</b>, Trial 2 = <b>9.81 N</b>, Trial 3 = <b>7.36 N</b>.
+      Q2: F<sub>T</sub> equals Col 2 (F<sub>net,cart</sub>) because it's the same string pulling forward on the cart and upward on the hanger.
+      Q3: Col 2 + Col 3 = Col 4 (7.36 + 2.45 = 9.81 N); gravity's pull is split to accelerate <em>both</em> masses.
+      Q4: a &rarr; 9.81 m/s², F<sub>T</sub> &rarr; 0 N (like a free-falling elevator).
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="card">
+    <div class="header-top">
+      <div>
+        <h1>Half-Atwood Machine Investigation</h1>
+        <p class="sub">Goal: Determine how a hanging mass accelerates a horizontal cart—and discover how tension (<em>F</em><sub>T</sub>) connects to your accelerating elevator problems.</p>
+      </div>
+      <div id="scormStatus" class="status-badge">Connecting...</div>
+    </div>
+  </div>
+
+  <!-- PART 1: CRISP VECTOR SVG SIMULATION -->
+  <div class="card" id="simCard">
+    <h2>Part 1: Half-Atwood Simulator (Frictionless Track, g = 9.81 N/kg)</h2>
+    <div class="sim-controls">
+      <div class="slider-group">
+        <span>Cart Mass (<em>m</em><sub>cart</sub>): <strong id="mcVal">3.0</strong> kg</span>
+        <input type="range" id="mcSlider" min="0.5" max="5.0" step="0.5" value="3.0" />
+      </div>
+      <div class="slider-group">
+        <span>Hanging Mass (<em>m</em><sub>hang</sub>): <strong id="mhVal">1.0</strong> kg</span>
+        <input type="range" id="mhSlider" min="0.5" max="5.0" step="0.5" value="1.0" />
+      </div>
+      <label style="display:flex; align-items:center; gap:6px; font-size:0.9rem; cursor:pointer;">
+        <input type="checkbox" id="showFBD" checked /> Show Force Arrows
+      </label>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-primary" id="runBtn" onclick="startSim()">&#9654; Run Trial</button>
+        <button type="button" class="btn-secondary" onclick="resetSim()">&#8634; Reset</button>
+      </div>
+    </div>
+
+    <svg id="simSvg" viewBox="0 0 840 290" xmlns="http://www.w3.org/2000/svg">
+      <!-- Table & Floor -->
+      <rect x="20" y="114" width="440" height="16" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+      <rect x="44" y="130" width="16" height="150" fill="#cbd5e1" />
+      <rect x="424" y="130" width="16" height="150" fill="#cbd5e1" />
+      <line x1="15" y1="280" x2="540" y2="280" stroke="#94a3b8" stroke-width="2" />
+
+      <!-- Pulley -->
+      <circle cx="470" cy="99" r="13" fill="#94a3b8" stroke="#334155" stroke-width="2" />
+      <circle cx="470" cy="99" r="3" fill="#334155" />
+
+      <!-- String -->
+      <line id="strHoriz" x1="133" y1="86" x2="470" y2="86" stroke="#334155" stroke-width="2" />
+      <line id="strVert" x1="483" y1="99" x2="483" y2="128" stroke="#334155" stroke-width="2" />
+
+      <!-- Cart -->
+      <g id="cartGroup">
+        <rect id="cartRect" x="65" y="68" width="68" height="38" rx="3" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2" />
+        <text id="cartLabel" x="99" y="92" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">3.0 kg</text>
+        <circle id="wheelL" cx="79" cy="110" r="4.5" fill="#1e293b" />
+        <circle id="wheelR" cx="119" cy="110" r="4.5" fill="#1e293b" />
+      </g>
+
+      <!-- Hanging Mass -->
+      <g id="hangGroup">
+        <rect id="hangRect" x="466" y="128" width="34" height="28" rx="3" fill="#f97316" stroke="#c2410c" stroke-width="2" />
+        <text id="hangLabel" x="483" y="146" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">1.0 kg</text>
+      </g>
+
+      <!-- FBD Arrows -->
+      <g id="fbdGroup">
+        <line id="arrTcLine" stroke="#16a34a" stroke-width="3" stroke-linecap="butt" />
+        <polygon id="arrTcHead" fill="#16a34a" />
+        <text id="arrTcText" fill="#16a34a" font-size="12" font-weight="700">F<tspan dy="3" font-size="9">T</tspan></text>
+
+        <line id="arrThLine" stroke="#16a34a" stroke-width="3" stroke-linecap="butt" />
+        <polygon id="arrThHead" fill="#16a34a" />
+        <text id="arrThText" fill="#16a34a" font-size="12" font-weight="700" text-anchor="end">F<tspan dy="3" font-size="9">T</tspan></text>
+
+        <line id="arrFgLine" stroke="#dc2626" stroke-width="3" stroke-linecap="butt" />
+        <polygon id="arrFgHead" fill="#dc2626" />
+        <text id="arrFgText" fill="#dc2626" font-size="12" font-weight="700">F<tspan dy="3" font-size="9">g</tspan></text>
+      </g>
+
+      <!-- Velocity vs Time Graph -->
+      <g id="graphGroup">
+        <rect x="575" y="30" width="240" height="215" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+        <line x1="575" y1="83.75" x2="815" y2="83.75" stroke="#e2e8f0" stroke-width="1" />
+        <line x1="575" y1="137.5" x2="815" y2="137.5" stroke="#e2e8f0" stroke-width="1" />
+        <line x1="575" y1="191.25" x2="815" y2="191.25" stroke="#e2e8f0" stroke-width="1" />
+        <text x="695" y="20" fill="#334155" font-size="12" font-weight="700" text-anchor="middle">Velocity vs. Time (slope = a)</text>
+        <text x="568" y="259" fill="#64748b" font-size="11" text-anchor="middle">0</text>
+        <text x="808" y="259" fill="#64748b" font-size="11" text-anchor="middle">2.6 s</text>
+        <text x="569" y="38" fill="#64748b" font-size="11" text-anchor="end">8 m/s</text>
+        <text x="695" y="272" fill="#334155" font-size="11" font-weight="600" text-anchor="middle">Time (s)</text>
+        <polyline id="vtPolyline" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="" />
+      </g>
+    </svg>
+
+    <div class="readout-bar">
+      <div class="pill">Time: <span id="tOut">0.00</span> s</div>
+      <div class="pill">Speed: <span id="vOut">0.00</span> m/s</div>
+      <div class="pill">Measured Acceleration (a): <span id="aOut">--</span></div>
+    </div>
+  </div>
+
+  <!-- PART 2: DATA TABLE -->
+  <div class="card">
+    <h2>Part 2: Force &amp; Acceleration Table</h2>
+    <p class="sub">Set the sliders above to run each of the 3 trials below. Calculate each column in order from left to right.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Trial Setup<br>(Total Mass = 4.0 kg)</th>
+            <th>1. Measured <em>a</em><br>(m/s²)</th>
+            <th>2. <em>F</em><sub>net</sub> on Cart<br>(<em>m</em><sub>cart</sub><em>a</em>) [N]</th>
+            <th>3. <em>F</em><sub>net</sub> on Hanger<br>(<em>m</em><sub>hang</sub><em>a</em>) [N]</th>
+            <th>4. Gravity on Hanger<br>(<em>m</em><sub>hang</sub><em>g</em>) [N]</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="trial-label">Trial 1: <em>m</em><sub>cart</sub> = 3.0 kg, <em>m</em><sub>hang</sub> = 1.0 kg</td>
+            <td><input type="number" step="0.01" id="t1_a" /></td>
+            <td><input type="number" step="0.01" id="t1_fc" /></td>
+            <td><input type="number" step="0.01" id="t1_fh" /></td>
+            <td><input type="number" step="0.01" id="t1_fg" /></td>
+          </tr>
+          <tr>
+            <td class="trial-label">Trial 2: <em>m</em><sub>cart</sub> = 2.0 kg, <em>m</em><sub>hang</sub> = 2.0 kg</td>
+            <td><input type="number" step="0.01" id="t2_a" /></td>
+            <td><input type="number" step="0.01" id="t2_fc" /></td>
+            <td><input type="number" step="0.01" id="t2_fh" /></td>
+            <td><input type="number" step="0.01" id="t2_fg" /></td>
+          </tr>
+          <tr>
+            <td class="trial-label">Trial 3: <em>m</em><sub>cart</sub> = 1.0 kg, <em>m</em><sub>hang</sub> = 3.0 kg</td>
+            <td><input type="number" step="0.01" id="t3_a" /></td>
+            <td><input type="number" step="0.01" id="t3_fc" /></td>
+            <td><input type="number" step="0.01" id="t3_fh" /></td>
+            <td><input type="number" step="0.01" id="t3_fg" /></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px; display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+      <button type="button" class="btn-secondary" id="checkTableBtn" onclick="checkTable()">Check My Table Math</button>
+      <span id="checkMsg" class="status-note"></span>
+    </div>
+  </div>
+
+  <!-- PART 3: ANALYSIS -->
+  <div class="card">
+    <h2>Part 3: Analysis</h2>
+
+    <div class="info-callout">
+      <p>The tension in the string is an upwards force on the hanging mass. This is just like the normal force from the elevator problems in the last section.</p>
+      <p>Since the mass is accelerating downwards, we expect the upwards tension force to be smaller than gravity.</p>
+    </div>
+
+    <div class="q-block">
+      <div class="q-prompt">
+        1. We know that for elevators accelerating downwards, <em>F</em><sub>net</sub> = <em>F</em><sub>g</sub> &minus; <em>F</em><sub>N</sub>. Since <em>F</em><sub>T</sub> (tension) works the same here as <em>F</em><sub>N</sub> does in the elevator problem, calculate <em>F</em><sub>T</sub> for each trial.
+      </div>
+      <table class="ft-table">
+        <thead>
+          <tr>
+            <th>Trial</th>
+            <th><em>F</em><sub>T</sub> [N]</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="trial-label">Trial 1 (<em>m</em><sub>cart</sub> = 3.0 kg, <em>m</em><sub>hang</sub> = 1.0 kg)</td>
+            <td><input type="number" step="0.01" id="ft1" /></td>
+          </tr>
+          <tr>
+            <td class="trial-label">Trial 2 (<em>m</em><sub>cart</sub> = 2.0 kg, <em>m</em><sub>hang</sub> = 2.0 kg)</td>
+            <td><input type="number" step="0.01" id="ft2" /></td>
+          </tr>
+          <tr>
+            <td class="trial-label">Trial 3 (<em>m</em><sub>cart</sub> = 1.0 kg, <em>m</em><sub>hang</sub> = 3.0 kg)</td>
+            <td><input type="number" step="0.01" id="ft3" /></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:10px; display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+        <button type="button" class="btn-secondary" id="checkFTBtn" onclick="checkFT()">Check My <em>F</em><sub>T</sub> Math</button>
+        <span id="checkFTMsg" class="status-note"></span>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <label for="q2">2. Compare your calculated <em>F</em><sub>T</sub> values in Question 1 to <strong>Column 2</strong> (<em>F</em><sub>net</sub> on Cart) across all three trials. What do you notice about these two values, and why must this be true for two objects connected by one string?</label>
+      <textarea id="q2"></textarea>
+    </div>
+
+    <div class="q-block">
+      <label for="q3">3. In Trial 1, gravity pulled down on the hanging mass with 9.81 N (Column 4), yet the cart only got 7.36 N of net force (Column 2). Add <strong>Column 2 + Column 3</strong> and compare that sum to <strong>Column 4</strong>. Explain why the cart didn't get all 9.81 N of gravity’s pull.</label>
+      <textarea id="q3"></textarea>
+    </div>
+
+    <div class="q-block">
+      <label for="q4">4. <strong>Extreme Case:</strong> Imagine making the cart tiny (0.1 kg) and the hanging mass huge (10 kg). What will the acceleration approach, and what will happen to the tension <em>F</em><sub>T</sub> in the string? (Think about a plummeting elevator!)</label>
+      <textarea id="q4"></textarea>
+    </div>
+  </div>
+
+  <!-- PART 4: SUBMIT / EMAIL TEACHER -->
+  <div class="card" id="submitCard">
+    <h2>Part 4: Submit to Brightspace &amp; Email Your Progress</h2>
+    <p class="sub">Clicking the button below marks your Brightspace activity complete and opens a Google Workspace email draft to your teacher containing your progress link. Just hit <strong>Send</strong> in Gmail!</p>
+    <div style="margin-top:14px;">
+      <button type="button" class="btn-success" onclick="submitAndEmail()">Complete &amp; Email Teacher</button>
+      <span id="saveIndicator" class="status-note"></span>
+    </div>
+
+    <div id="fallbackBox" class="fallback-box">
+      <strong>Gmail should open in a new tab.</strong> If your browser blocked the popup, click <a id="manualGmailLink" href="#" target="_blank" rel="noopener">Open Gmail Draft</a>, or copy the link below and email it directly to <span id="teacherEmailSpan"></span>:
+      <code id="generatedLinkCode"></code>
+      <button type="button" class="btn-secondary" onclick="copyReviewLink()">Copy Progress Link</button>
+      <span id="copyConfirm" class="status-note"></span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =========================================================
+// TEACHER CONFIGURATION (EDIT THESE 3 LINES BEFORE ZIPPING)
+// =========================================================
+const CONFIG = {
+  teacherEmail: "teacher@schoolboard.ca",
+  workspaceDomain: "", // Optional: e.g. "yourboard.ca" to force school Gmail account
+  viewerUrl: "https://YOUR-VIEWER-URL/index.html" // URL of your static copy (e.g. GitHub Pages or Brightspace Manage Files)
+};
+
+// =========================================================
+// SCORM 1.2 WRAPPER (No PII collected)
+// =========================================================
+let scormAPI = null;
+function findAPI(win) {
+  let tries = 0;
+  while (win && tries < 10) {
+    try {
+      if (win.API) return win.API;
+      if (!win.parent || win.parent === win) break;
+      win = win.parent;
+    } catch (e) { break; }
+    tries++;
+  }
+  return null;
+}
+
+function initSCORM() {
+  const badge = document.getElementById("scormStatus");
+  try {
+    scormAPI = findAPI(window) || (window.opener ? findAPI(window.opener) : null);
+  } catch (e) { scormAPI = null; }
+
+  if (!scormAPI) {
+    badge.textContent = "Standalone mode (No LMS)";
+    return null;
+  }
+  scormAPI.LMSInitialize("");
+  const status = scormAPI.LMSGetValue("cmi.core.lesson_status");
+  if (!status || status === "not attempted") {
+    scormAPI.LMSSetValue("cmi.core.lesson_status", "incomplete");
+    scormAPI.LMSCommit("");
+  }
+  badge.textContent = "Connected to Brightspace";
+  badge.style.color = "#15803d";
+  badge.style.borderColor = "#86efac";
+  badge.style.background = "#f0fdf4";
+
+  return {
+    suspend: scormAPI.LMSGetValue("cmi.suspend_data") || ""
+  };
+}
+
+function saveSCORM(state, markComplete) {
+  if (!scormAPI) return;
+  try {
+    scormAPI.LMSSetValue("cmi.suspend_data", JSON.stringify(state));
+    if (markComplete) {
+      scormAPI.LMSSetValue("cmi.core.lesson_status", "completed");
+    }
+    scormAPI.LMSCommit("");
+  } catch (e) {}
+}
+
+window.addEventListener("beforeunload", () => {
+  if (scormAPI) {
+    try { scormAPI.LMSFinish(""); } catch (e) {}
+  }
+});
+
+// =========================================================
+// HALF-ATWOOD PHYSICS & CRISP SVG SIMULATION
+// =========================================================
+const G = 9.81;
+const MAX_DIST = 2.6;
+
+let sim = {
+  mc: 3.0, mh: 1.0,
+  running: false, finished: false,
+  t: 0, x: 0, v: 0, a: 0,
+  history: [],
+  lastFrame: null,
+  raf: null
+};
+let trialsRun = [];
+
+function updateSliders() {
+  if (sim.running) return;
+  sim.mc = parseFloat(document.getElementById("mcSlider").value);
+  sim.mh = parseFloat(document.getElementById("mhSlider").value);
+  document.getElementById("mcVal").textContent = sim.mc.toFixed(1);
+  document.getElementById("mhVal").textContent = sim.mh.toFixed(1);
+  resetSim();
+}
+
+document.getElementById("mcSlider").addEventListener("input", updateSliders);
+document.getElementById("mhSlider").addEventListener("input", updateSliders);
+document.getElementById("showFBD").addEventListener("change", drawSim);
+
+function startSim() {
+  if (sim.running) return;
+  if (sim.finished) resetSim();
+  sim.a = (sim.mh * G) / (sim.mc + sim.mh);
+  sim.running = true;
+  sim.lastFrame = performance.now();
+  document.getElementById("runBtn").disabled = true;
+
+  const key = `${sim.mc.toFixed(1)}-${sim.mh.toFixed(1)}`;
+  if (!trialsRun.includes(key)) {
+    trialsRun.push(key);
+    autoSave();
+  }
+  sim.raf = requestAnimationFrame(stepSim);
+}
+
+function resetSim() {
+  if (sim.raf) cancelAnimationFrame(sim.raf);
+  sim.running = false;
+  sim.finished = false;
+  sim.t = 0; sim.x = 0; sim.v = 0;
+  sim.a = (sim.mh * G) / (sim.mc + sim.mh);
+  sim.history = [{ t: 0, v: 0 }];
+  document.getElementById("runBtn").disabled = false;
+  document.getElementById("tOut").textContent = "0.00";
+  document.getElementById("vOut").textContent = "0.00";
+  document.getElementById("aOut").textContent = "--";
+  drawSim();
+}
+
+function stepSim(now) {
+  const dt = Math.min((now - sim.lastFrame) / 1000, 0.05);
+  sim.lastFrame = now;
+  sim.t += dt;
+  sim.v = sim.a * sim.t;
+  sim.x = 0.5 * sim.a * sim.t * sim.t;
+
+  if (sim.x >= MAX_DIST) {
+    sim.x = MAX_DIST;
+    sim.t = Math.sqrt((2 * MAX_DIST) / sim.a);
+    sim.v = sim.a * sim.t;
+    sim.running = false;
+    sim.finished = true;
+    document.getElementById("runBtn").disabled = false;
+    document.getElementById("aOut").textContent = sim.a.toFixed(2) + " m/s²";
+  }
+
+  sim.history.push({ t: sim.t, v: sim.v });
+  document.getElementById("tOut").textContent = sim.t.toFixed(2);
+  document.getElementById("vOut").textContent = sim.v.toFixed(2);
+  drawSim();
+
+  if (sim.running) sim.raf = requestAnimationFrame(stepSim);
+}
+
+function setSvgArrow(lineId, headId, textId, x1, y1, x2, y2, labelX, labelY) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  const ux = dx / len, uy = dy / len;
+  const headLen = 10, headW = 4.5;
+
+  const bx = x2 - ux * headLen;
+  const by = y2 - uy * headLen;
+
+  const line = document.getElementById(lineId);
+  line.setAttribute("x1", x1);
+  line.setAttribute("y1", y1);
+  line.setAttribute("x2", bx + ux * 1);
+  line.setAttribute("y2", by + uy * 1);
+
+  const p1 = `${x2.toFixed(1)},${y2.toFixed(1)}`;
+  const p2 = `${(bx - uy * headW).toFixed(1)},${(by + ux * headW).toFixed(1)}`;
+  const p3 = `${(bx + uy * headW).toFixed(1)},${(by - ux * headW).toFixed(1)}`;
+  document.getElementById(headId).setAttribute("points", `${p1} ${p2} ${p3}`);
+
+  const txt = document.getElementById(textId);
+  txt.setAttribute("x", labelX);
+  txt.setAttribute("y", labelY);
+}
+
+function drawSim() {
+  const pxPerMeter = 95;
+  const cartX = 65 + sim.x * pxPerMeter;
+  const cartW = 68;
+  const hangY = 128 + (sim.x / MAX_DIST) * 82;
+
+  document.getElementById("cartRect").setAttribute("x", cartX);
+  document.getElementById("cartLabel").setAttribute("x", cartX + cartW / 2);
+  document.getElementById("cartLabel").textContent = sim.mc.toFixed(1) + " kg";
+  document.getElementById("wheelL").setAttribute("cx", cartX + 14);
+  document.getElementById("wheelR").setAttribute("cx", cartX + cartW - 14);
+
+  document.getElementById("hangRect").setAttribute("y", hangY);
+  document.getElementById("hangLabel").setAttribute("y", hangY + 18);
+  document.getElementById("hangLabel").textContent = sim.mh.toFixed(1) + " kg";
+
+  document.getElementById("strHoriz").setAttribute("x1", cartX + cartW);
+  document.getElementById("strVert").setAttribute("y2", hangY);
+
+  const fbd = document.getElementById("fbdGroup");
+  const showFBD = document.getElementById("showFBD").checked;
+  fbd.style.display = showFBD ? "inline" : "none";
+
+  if (showFBD) {
+    const FT = sim.mc * sim.a;
+    const Fg = sim.mh * G;
+    const maxForce = 5.0 * G;
+    const arrowLen = (f) => 16 + (f / maxForce) * 38;
+
+    const lenT = arrowLen(FT);
+    const lenFg = arrowLen(Fg);
+
+    const tcX1 = cartX + cartW;
+    const tcY = 78;
+    setSvgArrow("arrTcLine", "arrTcHead", "arrTcText",
+      tcX1, tcY, tcX1 + lenT, tcY, tcX1 + lenT + 5, tcY + 4);
+
+    const thX = 461;
+    const thY1 = hangY + 14;
+    setSvgArrow("arrThLine", "arrThHead", "arrThText",
+      thX, thY1, thX, thY1 - lenT, thX - 6, thY1 - lenT + 6);
+
+    const fgX = 505;
+    const fgY1 = hangY + 14;
+    setSvgArrow("arrFgLine", "arrFgHead", "arrFgText",
+      fgX, fgY1, fgX, fgY1 + lenFg, fgX + 6, fgY1 + lenFg - 2);
+  }
+
+  const gx = 575, gy = 30, gw = 240, gh = 215;
+  const maxT = 2.6, maxV = 8.0;
+  const pts = sim.history.map(pt => {
+    const px = gx + Math.min(1, pt.t / maxT) * gw;
+    const py = gy + gh - Math.min(1, pt.v / maxV) * gh;
+    return `${px.toFixed(1)},${py.toFixed(1)}`;
+  }).join(" ");
+  document.getElementById("vtPolyline").setAttribute("points", pts);
+}
+
+// =========================================================
+// TABLE & F_T SANITY CHECKERS
+// =========================================================
+function checkRow(prefix, mc, mh) {
+  const aExp = (mh * G) / (mc + mh);
+  const fcExp = mc * aExp;
+  const fhExp = mh * aExp;
+  const fgExp = mh * G;
+
+  const pairs = [
+    [prefix + "_a", aExp],
+    [prefix + "_fc", fcExp],
+    [prefix + "_fh", fhExp],
+    [prefix + "_fg", fgExp]
+  ];
+
+  let allOk = true, filled = 0;
+  pairs.forEach(([id, exp]) => {
+    const el = document.getElementById(id);
+    el.classList.remove("ok", "bad");
+    const val = parseFloat(el.value);
+    if (isNaN(val)) { allOk = false; return; }
+    filled++;
+    if (Math.abs(val - exp) <= 0.18) el.classList.add("ok");
+    else { el.classList.add("bad"); allOk = false; }
+  });
+  return { allOk, filled };
+}
+
+function checkTable() {
+  const r1 = checkRow("t1", 3.0, 1.0);
+  const r2 = checkRow("t2", 2.0, 2.0);
+  const r3 = checkRow("t3", 1.0, 3.0);
+  const msg = document.getElementById("checkMsg");
+
+  if (r1.filled + r2.filled + r3.filled === 0) {
+    msg.textContent = "Fill in at least one trial row first.";
+    return;
+  }
+  if (r1.allOk && r2.allOk && r3.allOk) {
+    msg.textContent = "All table numbers look great! Move on to Part 3.";
+    msg.style.color = "#15803d";
+  } else {
+    msg.textContent = "Green = accurate, Red = double-check your calculation (use g = 9.81 N/kg).";
+    msg.style.color = "#b45309";
+  }
+}
+
+function checkFT() {
+  const expected = [
+    ["ft1", (3.0 * 1.0 * G) / 4.0], // 7.36 N
+    ["ft2", (2.0 * 2.0 * G) / 4.0], // 9.81 N
+    ["ft3", (1.0 * 3.0 * G) / 4.0]  // 7.36 N
+  ];
+  let allOk = true, filled = 0;
+  expected.forEach(([id, exp]) => {
+    const el = document.getElementById(id);
+    el.classList.remove("ok", "bad");
+    const val = parseFloat(el.value);
+    if (isNaN(val)) { allOk = false; return; }
+    filled++;
+    if (Math.abs(val - exp) <= 0.18) el.classList.add("ok");
+    else { el.classList.add("bad"); allOk = false; }
+  });
+
+  const msg = document.getElementById("checkFTMsg");
+  if (filled === 0) {
+    msg.textContent = "Enter your F_T values first.";
+    return;
+  }
+  if (allOk) {
+    msg.textContent = "Spot on! Now compare these numbers to your table in Question 2.";
+    msg.style.color = "#15803d";
+  } else {
+    msg.textContent = "Hint: Rearrange F_net = F_g − F_T to solve for F_T using Columns 3 and 4.";
+    msg.style.color = "#b45309";
+  }
+}
+
+// =========================================================
+// STATE COLLECTION, ENCODING & GMAIL WORKSPACE LAUNCHER
+// =========================================================
+const FIELD_IDS = [
+  "t1_a", "t1_fc", "t1_fh", "t1_fg",
+  "t2_a", "t2_fc", "t2_fh", "t2_fg",
+  "t3_a", "t3_fc", "t3_fh", "t3_fg",
+  "ft1", "ft2", "ft3",
+  "q2", "q3", "q4"
+];
+
+function collectState() {
+  const data = { runs: trialsRun };
+  FIELD_IDS.forEach(id => {
+    const v = document.getElementById(id).value;
+    if (v !== "") data[id] = v;
+  });
+  return data;
+}
+
+function applyState(data) {
+  if (!data) return;
+  FIELD_IDS.forEach(id => {
+    if (data[id] !== undefined) document.getElementById(id).value = data[id];
+  });
+  if (Array.isArray(data.runs)) trialsRun = data.runs;
+}
+
+function encodeState(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = "";
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeState(token) {
+  let b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
+  const bin = atob(b64);
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function autoSave() {
+  const state = collectState();
+  saveSCORM(state, false);
+  const ind = document.getElementById("saveIndicator");
+  if (ind) ind.textContent = "Draft saved";
+}
+
+FIELD_IDS.forEach(id => {
+  document.getElementById(id).addEventListener("input", autoSave);
+});
+
+let lastGeneratedUrl = "";
+
+function submitAndEmail() {
+  const state = collectState();
+  state.ts = new Date().toLocaleString();
+
+  saveSCORM(state, true);
+
+  const token = encodeState(state);
+  const baseViewer = CONFIG.viewerUrl.includes("YOUR-VIEWER-URL")
+    ? window.location.href.split("#")[0]
+    : CONFIG.viewerUrl;
+  lastGeneratedUrl = `${baseViewer}#r=${token}`;
+
+  const subject = "Half-Atwood Lab Progress";
+  const body = `Hi,\n\nHere is my completed Half-Atwood Machine lab link:\n\n${lastGeneratedUrl}\n\nSubmitted: ${state.ts}`;
+  const gmailBase = CONFIG.workspaceDomain
+    ? `https://mail.google.com/a/${CONFIG.workspaceDomain}/mail/`
+    : `https://mail.google.com/mail/`;
+
+  const gmailUrl = `${gmailBase}?view=cm&fs=1&to=${encodeURIComponent(CONFIG.teacherEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+  document.getElementById("teacherEmailSpan").textContent = CONFIG.teacherEmail;
+  document.getElementById("generatedLinkCode").textContent = lastGeneratedUrl;
+  document.getElementById("manualGmailLink").href = gmailUrl;
+  document.getElementById("fallbackBox").style.display = "block";
+  document.getElementById("saveIndicator").textContent = "Marked Complete in Brightspace!";
+  document.getElementById("saveIndicator").style.color = "#15803d";
+
+  window.open(gmailUrl, "_blank", "noopener");
+}
+
+function copyReviewLink() {
+  navigator.clipboard.writeText(lastGeneratedUrl).then(() => {
+    document.getElementById("copyConfirm").textContent = "Copied!";
+  });
+}
+
+function toggleAnswerKey() {
+  const box = document.getElementById("keyBox");
+  box.style.display = box.style.display === "block" ? "none" : "block";
+}
+
+// =========================================================
+// STARTUP: TEACHER REVIEW MODE vs STUDENT SCORM MODE
+// =========================================================
+window.addEventListener("DOMContentLoaded", () => {
+  resetSim();
+
+  const hash = window.location.hash || "";
+  if (hash.startsWith("#r=")) {
+    try {
+      const data = decodeState(hash.slice(3));
+      applyState(data);
+      document.getElementById("teacherBanner").style.display = "block";
+      document.getElementById("submitCard").style.display = "none";
+      document.getElementById("simCard").style.display = "none";
+      document.getElementById("checkTableBtn").style.display = "none";
+      document.getElementById("checkFTBtn").style.display = "none";
+      document.getElementById("scormStatus").textContent = "Teacher Review";
+
+      FIELD_IDS.forEach(id => document.getElementById(id).disabled = true);
+      checkTable();
+      checkFT();
+
+      const runsTxt = (data.runs && data.runs.length) ? data.runs.join(", ") : "None recorded";
+      document.getElementById("teacherMeta").textContent =
+        `Submitted: ${data.ts || "N/A"}  |  Sim Trials Run: [${runsTxt}]`;
+    } catch (e) {
+      alert("Could not decode progress link—the URL may have been cut off.");
+    }
+    return;
+  }
+
+  const lms = initSCORM();
+  if (lms && lms.suspend) {
+    try { applyState(JSON.parse(lms.suspend)); } catch (e) {}
+  }
+});
+</script>
+</body>
+</html>
