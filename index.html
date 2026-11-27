@@ -427,14 +427,14 @@
   <!-- PART 4: SUBMIT / EMAIL TEACHER -->
   <div class="card" id="submitCard">
     <h2>Part 4: Submit to Brightspace &amp; Email Your Progress</h2>
-    <p class="sub">Clicking the button below marks your Brightspace activity complete and opens a Google Workspace email draft to your teacher containing your progress link. Just hit <strong>Send</strong> in Gmail!</p>
+    <p class="sub">Clicking the button below marks your Brightspace activity complete and opens a Google Workspace email draft containing your progress link. Type your teacher’s email address in the <strong>To</strong> field and hit <strong>Send</strong>!</p>
     <div style="margin-top:14px;">
       <button type="button" class="btn-success" onclick="submitAndEmail()">Complete &amp; Email Teacher</button>
       <span id="saveIndicator" class="status-note"></span>
     </div>
 
     <div id="fallbackBox" class="fallback-box">
-      <strong>Gmail should open in a new tab.</strong> If your browser blocked the popup, click <a id="manualGmailLink" href="#" target="_blank" rel="noopener">Open Gmail Draft</a>, or copy the link below and email it directly to <span id="teacherEmailSpan"></span>:
+      <strong>Gmail should open in a new tab.</strong> Type your teacher’s email address in the <strong>To</strong> field and hit Send. If your browser blocked the popup, click <a id="manualGmailLink" href="#" target="_blank" rel="noopener">Open Gmail Draft</a>, or copy the link below and email it directly to your teacher:
       <code id="generatedLinkCode"></code>
       <button type="button" class="btn-secondary" onclick="copyReviewLink()">Copy Progress Link</button>
       <span id="copyConfirm" class="status-note"></span>
@@ -445,12 +445,11 @@
 
 <script>
 // =========================================================
-// TEACHER CONFIGURATION (EDIT THESE 3 LINES BEFORE ZIPPING)
+// CONFIGURATION
 // =========================================================
 const CONFIG = {
-  teacherEmail: "teacher@schoolboard.ca",
   workspaceDomain: "", // Optional: e.g. "yourboard.ca" to force school Gmail account
-  viewerUrl: "https://YOUR-VIEWER-URL/index.html" // URL of your static copy (e.g. GitHub Pages or Brightspace Manage Files)
+  viewerUrl: "https://teacherbrothen.github.io/HalfAtwoodExploration/"
 };
 
 // =========================================================
@@ -730,9 +729,9 @@ function checkTable() {
 
 function checkFT() {
   const expected = [
-    ["ft1", (3.0 * 1.0 * G) / 4.0], // 7.36 N
-    ["ft2", (2.0 * 2.0 * G) / 4.0], // 9.81 N
-    ["ft3", (1.0 * 3.0 * G) / 4.0]  // 7.36 N
+    ["ft1", (3.0 * 1.0 * G) / 4.0],
+    ["ft2", (2.0 * 2.0 * G) / 4.0],
+    ["ft3", (1.0 * 3.0 * G) / 4.0]
   ];
   let allOk = true, filled = 0;
   expected.forEach(([id, exp]) => {
@@ -822,10 +821,7 @@ function submitAndEmail() {
   saveSCORM(state, true);
 
   const token = encodeState(state);
-  const baseViewer = CONFIG.viewerUrl.includes("YOUR-VIEWER-URL")
-    ? window.location.href.split("#")[0]
-    : CONFIG.viewerUrl;
-  lastGeneratedUrl = `${baseViewer}#r=${token}`;
+  lastGeneratedUrl = `${CONFIG.viewerUrl}#r=${token}`;
 
   const subject = "Half-Atwood Lab Progress";
   const body = `Hi,\n\nHere is my completed Half-Atwood Machine lab link:\n\n${lastGeneratedUrl}\n\nSubmitted: ${state.ts}`;
@@ -833,9 +829,8 @@ function submitAndEmail() {
     ? `https://mail.google.com/a/${CONFIG.workspaceDomain}/mail/`
     : `https://mail.google.com/mail/`;
 
-  const gmailUrl = `${gmailBase}?view=cm&fs=1&to=${encodeURIComponent(CONFIG.teacherEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const gmailUrl = `${gmailBase}?view=cm&fs=1&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-  document.getElementById("teacherEmailSpan").textContent = CONFIG.teacherEmail;
   document.getElementById("generatedLinkCode").textContent = lastGeneratedUrl;
   document.getElementById("manualGmailLink").href = gmailUrl;
   document.getElementById("fallbackBox").style.display = "block";
